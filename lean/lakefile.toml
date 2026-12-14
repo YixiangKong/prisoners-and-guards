@@ -1,0 +1,7 @@
+name = "prisoners"
+version = "1.0.0"
+defaultTargets = ["Prisoners"]
+
+[[lean_lib]]
+name = "Prisoners"
+moreLeanArgs = ["-s", "65536"]

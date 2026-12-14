@@ -1,0 +1,9 @@
+Red forces 13 and d>=-1 after all openings YES
+Red forces 14 and d>=-2 after all openings YES
+successful all-blue pairs 6
+Blue wins by captures after all openings YES
+successful all-blue pairs 78
+Blue wins on {13,14} using II after all openings YES
+successful all-blue pairs 0
+Blue wins on {13,14} by captures after all openings NO
+PASS

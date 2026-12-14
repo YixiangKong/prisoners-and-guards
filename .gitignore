@@ -1,0 +1,13 @@
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+*.olean
+*.ilean
+.lake/
+*.aux
+*.out
+*.log
+*.synctex.gz
+*.fls
+*.fdb_latexmk

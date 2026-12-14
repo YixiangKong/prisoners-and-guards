@@ -1,0 +1,441 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amsthm,booktabs,array,graphicx,fancyvrb}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.94]{inconsolata}
+\linespread{1.025}
+\usepackage[a4paper,top=22mm,bottom=22mm,left=24mm,right=24mm,footskip=11mm]{geometry}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\hypersetup{pdfauthor={Yixiang Kong},pdftitle={Second-player wins and opening geometry in Prisoners and Guards}}
+\pagestyle{plain}
+\title{Second-player wins and opening geometry\\[2pt]in Prisoners and Guards}
+\author{Yixiang Kong}
+\date{}
+\makeatletter
+\renewcommand{\maketitle}{\begin{center}
+  {\LARGE\bfseries\@title\par}
+  \vspace{3mm}
+  {\large\@author\par}
+\end{center}}
+\makeatother
+\setlength{\parindent}{1.4em}
+\setlength{\parskip}{3pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\setlength{\emergencystretch}{2.4em}
+\setlength{\topsep}{4pt}
+\newcommand{\secx}[1]{\par\addvspace{6pt}\noindent{\large\bfseries #1\par}\nobreak\smallskip}
+\newcommand{\lead}[1]{\par\noindent\textbf{#1}\enspace}
+\newcommand{\subx}[1]{\par\addvspace{5pt}\noindent\textbf{#1}\enspace}
+\newcommand{\prf}{\par\noindent\textit{Proof.}\enspace}
+\newcommand{\done}{\unskip\nobreak\hfill\qedsymbol\par}
+\newcommand{\refa}[2]{\href{https://cs.uwaterloo.ca/journals/JIS/VOL12/Ionascu/ionascu.pdf\#page=#1}{#2}}
+\newcommand{\refb}[1]{\href{https://cs.uwaterloo.ca/journals/JIS/VOL17/Eroh/eroh4.pdf}{#1}}
+\newcommand{\sq}[1]{\texttt{#1}}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\nn}{\varnothing}
+\newcommand{\spc}{\vspace{2.5mm}}
+\newcommand{\figsq}[3]{\begin{minipage}[t]{#1\linewidth}\centering\includegraphics[width=.87\linewidth]{#2.pdf}\par{\small #3}\end{minipage}}
+\newcommand{\captionx}[1]{\par\smallskip{\noindent\small#1\par}\medskip}
+\newcommand{\refs}{
+\begingroup\small\setlength{\parindent}{0pt}
+\hangindent=1.6em [1]\enspace T. Howard, E. J. Ionascu and D. Woolbright, \href{https://cs.uwaterloo.ca/journals/JIS/VOL12/Ionascu/ionascu.html}{Introduction to the “Prisoners and Guards” Game}, \emph{Journal of Integer Sequences} \textbf{12} (2009), Article 09.1.3, 1--19.\par
+\hangindent=1.6em [2]\enspace G. Bullington, L. Eroh and S. J. Winters, \href{https://cs.uwaterloo.ca/journals/JIS/VOL17/Eroh/eroh4.html}{Prisoners and Guards on Rectangular Boards}, \emph{Journal of Integer Sequences} \textbf{17} (2014), Article 14.8.1.\par
+\endgroup}
+\newcommand{\fourboards}{\par\smallskip\noindent
+\figsq{.183}{labels4}{Labels}\hfill
+\figsq{.183}{four2}{\sq{3C}}\hfill
+\figsq{.183}{four4}{\sq{36C/1}}\hfill
+\figsq{.183}{four6}{\sq{036C/19}}\hfill
+\figsq{.183}{four8}{\sq{01379BCE}}\par}
+\newcommand{\fourlist}{
+\begin{center}\small\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}rll@{}}
+\toprule
+$|S|$ & Count & Representatives, marked cells after the slash\\
+\midrule
+2&1&\sq{3C}\\
+4&3&\sq{036C\quad 36C/1\quad 03C/7}\\
+6&10&\sq{3468C/1\quad 036C/19\quad 039C/47\quad 03579C\quad 0379AC}\\
+ &&\sq{036BC/4\quad 056BC/2\quad 0379C/B\quad 036CF/8\quad 0369CF}\\
+8&11&\sq{02469ABC\quad 02468ABD\quad 03468ABD\quad 0136ABCD}\\
+ &&\sq{0346ABCD\quad 0356ABCD\quad 01379BCE\quad 03479BCE}\\
+ &&\sq{03579BCE\quad 03568ACF\quad 03478ACF}\\
+\bottomrule
+\end{tabular}
+\end{center}}
+\newcommand{\openingtable}{
+\begin{center}\small\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Board & First square & I & II, $d=-2$ & II, $d=-1$ & II, $d=0$\\
+\midrule
+$4\times4$ & corner & 15 & 31 & 74 & 0\\
+ &edge, off corner&15&38&67&0\\
+ &interior&15&33&72&0\\
+\midrule
+$5\times5$ &$x\in C$ &24&0&66&210\\
+ &$x\notin C$ &24&0&78&198\\
+\bottomrule
+\end{tabular}
+\end{center}}
+\newcommand{\fiveboards}{\par\medskip\noindent
+\figsq{.31}{end11}{$k=11\quad (5,6)$}\hfill
+\figsq{.31}{end13}{$k=13\quad (6,7)$}\hfill
+\figsq{.31}{end15}{$k=15\quad (7,8)$}\par}
+\newcommand{\suffix}{
+\begin{center}\small
+\begin{tabular}{@{}c*{6}{c}@{}}
+\toprule
+Final & 10 & 11 & 12 & 13 & 14 & 15\\
+\midrule
+11 &\sq{K/PQ}&\sq{Y/VX} & & & &\\
+13 &\sq{B/AL}&\sq{H/CU}&\sq{S/VW}&\sq{V/RS}&&\\
+15 &\sq{B/AL}&\sq{H/CU}&\sq{S/VW}&\sq{I/DX}&\sq{G/BM}&\sq{J/EO}\\
+\bottomrule
+\end{tabular}
+\end{center}}
+\newcommand{\census}{
+\begin{center}\small\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}rrrr@{\hspace{7mm}}rrrr@{}}
+\toprule
+$k$ & $|\LL_k|$ & $t_k$ & $2^k|\LL_k|$ & $k$ & $|\LL_k|$ & $t_k$ & $2^k|\LL_k|$\\
+\midrule
+0&1&0&1&8&594,993&0&152,318,208\\
+1&25&0&50&9&752,784&0&385,425,408\\
+2&300&0&1,200&10&663,706&0&679,634,944\\
+3&2,288&0&18,304&11&379,094&8&776,384,512\\
+4&12,322&0&197,152&12&124,906&93&511,614,976\\
+5&49,226&0&1,575,232&13&19,044&2,425&156,008,448\\
+6&149,102&0&9,542,528&14&696&554&11,403,264\\
+7&343,578&0&43,977,984&15&2&2&65,536\\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\newcommand{\bigtable}{%
+\begin{center}\footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n$&$P(n)$&$c_{P(n)}$&$F_n(1)$&$G_n(1,1)$\\
+\midrule
+$1$ & $1$ & $1$ & $2$ & $2$ \\
+$2$ & $2$ & $6$ & $11$ & $23$ \\
+$3$ & $6$ & $2$ & $203$ & $2\,329$ \\
+$4$ & $9$ & $16$ & $12\,709$ & $876\,861$ \\
+$5$ & $15$ & $2$ & $3\,092\,067$ & $2\,725\,075\,681$ \\
+\midrule
+$6$ & $22$ & $8$ & $2\,505\,465\,727$ & $44\,518\,942\,999\,155$ \\
+$7$ & $28$ & $3\,700$ & $7\,152\,794\,392\,708$ & $4\,433\,490\,290\,628\,325\,344$ \\
+$8$ & $39$ & $8$ & $72\,176\,364\,362\,544\,082$ & $2\,886\,265\,250\,890\,464\,186\,967\,504$ \\
+$9$ & $49$ & $2$ & $2\,538\,291\,825\,036\,019\,792\,027$ & $11\,201\,320\,133\,678\,322\,452\,782\,329\,316\,297$ \\
+$10$ & $59$ & $3\,680$ & $313\,038\,633\,124\,934\,726\,246\,763\,933$ & $269\,665\,209\,829\,461\,551\,057\,747\,815\,347\,030\,121\,557$ \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Howard, Ionascu and Woolbright asked whether the first player can at least draw on the four-by-four board. We give a 25-pattern certificate and prove in Lean 4 that the second player can force a win by two and no more. On the five-by-five board the second player wins by one. A winning reply removes the opening prisoner and occupies any two previously empty squares from the middle row, middle column and four corners. The first player can force a final population of either thirteen or fourteen and still cannot guarantee a draw. For every board size we characterise the reachable colourings, prove an opening theorem and show that any specified opposing prisoner can be captured from move two through move $\lfloor n^2/4\rfloor$. Two independent backward inductions agree on all $2\,728\,167\,747$ legal coloured states of the five-by-five board.
+\end{abstract}
+
+\secx{1. The game and the main results}
+\noindent On an $n\times n$ board every square initially holds a guard. Red moves first and the players alternate. A player either replaces one guard with a prisoner of the moving colour (I), or replaces one prisoner of either colour with a guard and places two prisoners of the moving colour on two \emph{other} guard squares (II). A capture is a move of type II removing an opponent's prisoner. Each move increases the population by one.
+
+Write $Q$ for the board. Two squares are neighbours if their Chebyshev distance is one. An occupied set $S\subseteq Q$ is legal when every $x\in S$ satisfies
+\[
+       2|N(x)\cap S|\le |N(x)|.
+\]
+Every move must preserve legality. The game ends when neither rule allows a legal move. The larger colour class wins \refa{2}{[1, p.~2]}. We refine this preference by using the terminal margin $d=|R|-|B|$ as Red's payoff, with Red maximising and Blue minimising. Write $V_n$ for its value and $P(n)$ for the maximum legal population.
+
+In \refa{16}{[1, \S6]}, the authors suggest that odd $P(n)$ favours Red. In particular they ask whether Red can secure a win or tie on the four-by-four board and express their belief that Red can win. They already exhibit eight-prisoner terminal positions. Their question concerns who can steer the game to a favourable outcome. The rectangular extension \refb{[2]} studies maximum populations.
+
+\lead{Theorem 1.}For $n=4$ and $5$, Blue wins after every opening by Red. The following values and optimal terminal scores hold. Scores are ordered as (Red, Blue).
+\begin{center}
+\begin{tabular}{@{}crrl@{}}
+\toprule
+$n$ & $P(n)$ & $V_n$ & Scores under margin-optimal play\\
+\midrule
+4 & 9 & $-2$ & $(3,5)$\\
+5 & 15 & $-1$ & $(5,6),\ (6,7),\ (7,8)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent The capacities follow from \refa{5}{[1, Proposition 4]} and \refa{7}{[1, Proposition 6]}. The negative values disprove the proposed advantage under perfect play. The win itself needs only the sign of the payoff. Sections 3--6 prove the theorem and describe the opening replies.
+
+The suggestion in \refa{16}{[1, \S6]} that even capacity leads to a tie has a boundary exception if applied to all $n$. On a two-by-two board Blue removes the first red prisoner and occupies any two of the three other cells. Each has just one occupied neighbour, and a third prisoner is impossible. This observation leaves the even-capacity question for larger boards open here.
+
+\newpage
+\secx{2. Openings, reachability and early captures}
+\noindent Let $\LL_k$ be the family of legal $k$-sets. Legality passes to subsets. Thus for $S\in\LL_k$ and $T\in\LL_{k+1}$ a move $S\to T$ exists exactly when $|S\setminus T|\le1$. If the difference has size one, both new sites are old guards. Intermediate positions during the move are subsets of $S$ or $T$. In particular the available moves depend only on $S$.
+
+\subx{Recolouring.}For a fixed occupancy, player to move and number of moves already made, changing one blue prisoner to red increases Red's value by an amount in $[0,2]$. Indeed, identify the two game trees by each sequence of occupied sets. The recoloured prisoner either disappears or survives, so the leaf payoffs change by zero or two. Taking maxima and minima preserves both bounds. This argument also applies to legal colourings that cannot be reached from the initial board.
+
+\lead{Theorem 2 (openings).}For even $n$, all first moves have the same value. For odd $n\ge3$, the centre is an optimal first move, all other first moves have a common value, and the centre improves on that value by at most two. The one-square case is immediate.
+
+\prf For $n\ge2$, every pair $p$ is legal. Let $b(p)$ be the value to Red when $p$ holds two blue prisoners and it is Red's turn. Put $m=\min_p b(p)$. After Red opens at $x$, a type II reply has value $b(p)$ for some $p$ avoiding $x$. A type I reply has one red and one blue on a pair $p$ containing $x$, so its value lies in $[b(p),b(p)+2]$. Consequently every opening is worth at least $m$.
+
+Fix a minimising pair. Unless $x$ is the centre, its orbit under quarter-turns has four squares. Some rotation of the pair avoids $x$. Blue plays that rotation by rule II, giving value $m$. At the centre the same argument works if some minimising pair omits it. Otherwise Blue can play rule I on the other square of a minimising pair, giving value at most $m+2$.\done
+
+\lead{Theorem 3 (reachability).}On every square board, a nonempty legal coloured position is reachable exactly when it contains a prisoner of the colour that moved last, as determined by its size.
+
+\prf We first show that for $|S|\ge2$ there are two sites of $S$ whose removal permits adding a site $z\notin S$. If a corner is empty, choose it for $z$. Its neighbours form a clique of size three. Remove up to two occupied neighbours, leaving at most one. If one remains it has lost two neighbours, so adding $z$ is safe.
+
+If all corners are occupied, choose an empty edge neighbour of one corner $z$ along a side, which exists by the corner condition. Its neighbours split into the other three sites of the corner block and at most two sites beyond the block. Each part is a clique with at most two prisoners. Remove one from each nonempty part. At most two neighbours remain and each lost a neighbour. For $n=2$ only the first part exists, leaving at most one. In either case pad the removal to two if necessary.
+
+Now induct on $|S|$. A singleton must be red. If both colours occur, undo a last-colour placement. The resulting position contains the preceding mover's colour. For a monochromatic set, replace the two sites just found by an opposite-colour prisoner at $z$. Induction reaches this predecessor, and rule II recovers the target. Necessity follows from the last move.\done
+
+\newpage
+\secx{2.1. How soon can a capture be prevented?}
+\noindent Write $a(S)$ for the number of guard squares where a single prisoner can legally be added. The estimate holds for every colouring.
+
+\lead{Theorem 4.}For a legal set of size $k$, put $h=n^2-4k$. Then $a(S)\ge h$. If $h\ge2$, every prescribed $x\in S$ can be removed by rule II in at least
+\[
+                         (h+3)(h-1)/2
+\]
+different ways. Consequently every terminal set has size at least $\lceil n^2/4\rceil$. On each turn from $2$ through $\lfloor n^2/4\rfloor$, any specified opposing prisoner can be captured.
+
+\prf Call a prisoner saturated if it has $\lfloor |N(x)|/2\rfloor$ occupied neighbours. A guard square where addition fails either neighbours a saturated prisoner or has more than half its neighbours occupied. Charge one unit for each such guard. Split it equally among adjacent saturated prisoners if there are any, and otherwise among all adjacent prisoners. We show that after redistributing some charges, each prisoner pays at most three.
+
+Suppose $n\ge4$. A saturated boundary prisoner has at most three adjacent guards. For a saturated interior prisoner $v$, the surrounding cycle of eight squares contains four prisoners and four guards. Choose two disjoint consecutive prisoner--guard pairs on this cycle. A run of at least two prisoners supplies its two ends and the neighbouring guards. If every prisoner is isolated, use the cyclic successor of each of two prisoners.
+
+For a chosen pair $(u,g)$, if $u$ is saturated, $v$ pays at most half of $g$'s charge. Otherwise, whenever $v$ pays more than half, transfer the excess to $u$. Thus $v$ pays at most one half for each of the two chosen guards and at most one for each other guard, a total of at most three. Each recipient gets at most one transfer from each neighbour.
+
+Consider an unsaturated prisoner with $q$ occupied neighbours and $r$ transfers received. Each transfer is at most $1/2$ and $r\le q$. On the boundary the total is at most $(5-q+r)/2$. In the interior $q\le3$, and at most one neighbour is a corner. Each direct charge is at most $1/3$, except for a possible corner charge of at most $1/2$. If $r>0$, a guard involved in a transfer is adjacent to a saturated sender and makes no direct charge to this recipient. The total is therefore at most
+\[
+ \frac{8-q-\mathbf1_{r>0}}{3}+\frac16+\frac r2\ \le\ 3.
+\]
+Hence at most $3k$ guards fail, proving the estimate. For $n\le3$ the only nontrivial case beyond empty sets and singletons is $n=3$, $k=2$. At most one corner can be saturated, blocking two guards, and only the four corners can fail the new prisoner's own test.
+
+Remove $x$. There are at least $h+4$ first additions, at least $h+3$ of them avoiding $x$. Each leaves at least $h-1$ second additions avoiding $x$. Each unordered pair is counted twice by heredity. This proves the remaining claims.\done
+
+\subx{A bound on the value.}Let $t=\lfloor n^2/4\rfloor$ and let $c_R,c_B$ count captures in a game of length $k$. Then $d=(k\bmod 2)+2(c_R-c_B)$. For $n\ge2$ Red can ensure $c_R\ge\lceil t/2\rceil-1$ and Blue can ensure $c_B\ge\lfloor t/2\rfloor$. Using $c_B\le\lfloor k/2\rfloor$, $c_R\le\lceil k/2\rceil-1$ and $k\le P(n)$ gives
+\[
+                  t-P(n)-2\ \le\ V_n\ \le\ P(n)-t+1.
+\]
+
+\newpage
+\secx{3. A small certificate for the four-by-four game}
+\noindent Label the squares in row-major hexadecimal order. A pattern $(S,M)$ specifies the occupied set $S$ and marks a subset $M$ that must be red. Other occupied squares may have either colour. In a word the symbols after a slash are the marked squares, additional to the preceding unmarked ones. For instance \sq{36C/1} has occupied set \sq{136C} with a red prisoner at \sq{1}. Include all rotations and reflections of each word.
+\fourboards
+\captionx{Figure~1. The labels and one play after successive Blue turns. Discs denote Blue, squares Red. The words record only the information required for the next reply.}
+\fourlist
+\noindent Start with $(\nn,\nn)$. If Red moves to $T$, then $D=(T\setminus S)\cup(T\cap M)$ consists of known red prisoners. Select a pattern $(U,M')$ in the next layer with
+\begin{equation}
+ |T\setminus U|=1,\qquad (T\setminus U)\cup M'\subseteq D.
+\end{equation}
+Blue removes the indicated red prisoner and occupies both sites of $U\setminus T$. The marks in $M'\subseteq U$ survive. For the first reply Blue uses the endpoints of a main diagonal avoiding Red's opening square.
+
+For each source representative, test every legal successor against all images in the next layer. The numbers of Red moves of types (I, II) at sizes $0,2,4,6$ are respectively $(16,0)$, $(14,176)$, $(30,602)$ and $(50,887)$. Every source has a move and all 1,775 cases satisfy (1). Every size-eight representative $U$ has $|U\setminus T|\ge2$ for all $T\in\LL_9$. The appendix verifies these finite conditions. Blue thus places eight prisoners in four turns. Red could remove at most three, so $d\le-2$.
+
+\subx{Red's matching bound.}Call $x\in S$ blocked if removing $x$ admits no pair of original guards for rule II. The last loop in the appendix finds no blocked sites at sizes two and four, and at most one at size six. Hence a move is always possible at these sizes. Red captures whenever possible. After Red's $j$th turn, if reached, there are at least $j$ red prisoners for $1\le j\le4$. Indeed Blue removes at most one and always leaves a blue prisoner. If capture fails at size six there are already at least five red prisoners.
+
+An earlier odd finish would favour Red. At size eight at least three red prisoners remain, and a ninth move would leave at least four. Thus $d\ge-2$, with equality possible only at size eight. This proves the four-by-four assertion for every opening.\done
+
+\newpage
+\secx{4. Exact computation on a hereditary family}
+\noindent Let $v(S,A)$ be the final margin for the player to move, who owns $A\subseteq S$. Write $\Gamma(S)$ for the legal successors. Since the next mover owns only the surviving prisoners of the present opponent, backward induction gives
+\begin{equation}
+ v(S,A)=
+ \begin{cases}
+ 2|A|-|S|,&\Gamma(S)=\nn,\\
+ -\min_{T\in\Gamma(S)}v(T,(S\setminus A)\cap T),&\text{otherwise}.
+ \end{cases}
+\end{equation}
+The direct computation enumerates both move types and evaluates (2). It uses a representative for each orbit of occupied sets, keeping all local colour subsets and transporting the surviving set by the same symmetry.
+
+\subx{A second recurrence.}The alternative computation uses fixed red subsets, every board orientation, and no lists of type II moves. Fix a layer $k$ and use the moving player's payoff throughout its calculation. For $U\in\LL_k$ and $H\subseteq U$ of the opponent's colour, put
+\[
+ f(U,H;y)=-v(U\cup\{y\},H)
+\]
+for every legal new site $y$. Store the best value, a maximising site, and the best value at a different site, including ties. Use $-\infty$ for an empty maximum. This gives the best direct placement and allows any one specified site to be excluded.
+
+\lead{Theorem 5 (two-site extension).}For any finite hereditary family, given the legal single-site extension lists, all game values can be computed in
+\[
+ O\left(\sum_{S\ {\rm legal}}(1+|S|)2^{|S|}\right)
+\]
+word operations, assuming constant-time local colour-index updates. Two consecutive value layers and their working arrays suffice.
+
+\prf For $W\in\LL_{k-1}$ and $H\subseteq W$, consider ordered pairs $(z,y)$ giving a legal extension. Their scores are $f(W\cup\{z\},H;y)$. Scan the legal first sites $z$ using the stored maximum to find a best pair $(p,q)$. If no pair exists all such scores are unavailable. Otherwise forbidding a site $x$ preserves the maximum unless $x=p$ or $q$.
+
+For each of these two exceptions scan $z\ne x$ and query the stored maximum excluding $y=x$. This gives the exact best pair avoiding $x$. For a parent $S$, try every $x\in S$ with $W=S\setminus\{x\}$ and the surviving opponent set $H$. The exclusion prevents reusing $x$. Taking the best of these answers and the direct placement covers exactly the original rules. If none exists, use the terminal value.
+
+Each scan makes constantly many passes over single-site extensions. Counting each extension by its larger endpoint gives $\sum_S |S|2^{|S|-1}$ incidences with lower-end colourings. The final deletions cost $\sum_S |S|2^{|S|}$. Inserting or deleting a local colour bit takes a constant number of word operations. This proves the bound.\done
+
+\noindent The bound concerns the evaluation phase. The number of states still grows exponentially with board area. The direct and factored implementations construct their legal families independently.
+
+\newpage
+\secx{5. Exactly which pairs win on the $5\times5$ board?}
+\noindent\begin{minipage}[c]{.67\linewidth}
+Let $1\le i,j\le5$ and let $K$ be the four corners. Put
+\[
+ C=K\cup\{(i,j):i=3\text{ or } j=3\}.
+\]
+The middle row and column meet once, so $|C|=13$. Figure~2 marks these cells with discs. The framed cells form $K$. Letters A through Y label the squares in row-major order.
+\end{minipage}\hfill\begin{minipage}[c]{.29\linewidth}\centering
+\includegraphics[width=.94\linewidth]{region.pdf}\par{\small Figure~2. The set $C$.}
+\end{minipage}
+
+\lead{Theorem 6.}After Red opens at $x$, a winning Blue reply must remove $x$ and put two blue prisoners on a pair in $C\setminus\{x\}$. Every such pair wins with optimal margin one. The other type II replies draw, and every type I reply loses by one under optimal continuation.
+
+\prf Evaluate (2) in descending order of $|S|$. At size two, for distinct $i,j$ the complete table satisfies
+\[
+ v(\{i,j\},\nn)=-\mathbf1_{\{i,j\}\subseteq C},\qquad
+ v(\{i,j\},\{i\})=1.
+\]
+These finite identities are checked by the independent recurrences of Section 4, with counts in Section 7. The first identity is tested on all 300 unordered pairs and the second on all 600 ordered pairs. A type II reply can use any pair avoiding $x$. Hence exactly $\binom{12}{2}=66$ such replies win for $x\in C$ and $\binom{13}{2}=78$ for $x\notin C$.\done
+
+\noindent The table compares both boards. Each row concerns one fixed first square. Type I gives $d=0$ on four by four and $d=1$ on five by five. The last three columns split all type II replies by value.
+\openingtable
+
+\subx{An independent capacity check.}Let $a,b,c$ count prisoners in the top two rows, middle row and bottom two rows. The top two rows depend only on the top three. Lean checks all $2^{15}$ assignments to these three rows and verifies that legality in the first two implies $2a+b\le15$. The corresponding bottom inequality is $2c+b\le15$. Thus $a+b+c\le15$, with equality in Figure~3.
+
+\subx{How long can Blue keep capturing?}To test a strategic objective, assign its truth value at each terminal position. At the designated player's nodes take the disjunction over permitted moves, and at the opponent's nodes take the conjunction over all legal moves. At a nonterminal node an empty disjunction is false. Terminal status is always evaluated under the original rules.
+
+Of the 78 winning pairs before exclusion of the opening square, exactly six allow Blue to win while capturing on every turn. They are the pairs in $K$. All 78 allow a win using only rule II, which also permits removing one's own prisoner. For a simple prescription, choose the endpoints of either long diagonal that avoids $x$. This always leaves a winning continuation by captures alone.
+
+\newpage
+\secx{6. Who can prescribe the length of the game?}
+\noindent Let $k$ denote the final population, equivalently the number of moves. The following guarantees hold after each of the 25 first moves. They are separate objectives, evaluated by the Boolean recursion of Section 5. The right column counts successful first squares for the stated player.
+\begin{center}\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Player & Guarantee against all replies & Count\\
+\midrule
+Red & $k=13$ and $d\ge-1$ & 25\\
+Red & $k=14$ and $d\ge-2$ & 25\\
+Blue & $d<0$ on every line, using captures only & 25\\
+Blue & $k\in\{13,14\}$ and $d<0$, using rule II only & 25\\
+Blue & $k\in\{13,14\}$ and $d<0$, using captures only & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+\lead{Corollary 7.}For any set $H$ of lengths, Red can force $k\in H$ exactly when $H$ meets $\{13,14\}$. Blue can force $k\in H$ exactly when $H$ contains both. If Red must also guarantee the optimal margin $d\ge-1$, the condition becomes $13\in H$.
+
+\prf The first, second and fourth rows give sufficiency and the opposing strategies for necessity. For the last claim, play against Blue's fourth-row strategy. At $k=14$ a negative even margin is at most $-2$, so Red's guarantee requires $k=13$.\done
+
+\subx{Optimal play.}For a position $s$ let $\TT(s)$ be $\{|S|\}$ at a terminal node and otherwise the union of the sets at successors attaining (2). This retains every tie. Backward induction gives $\TT(\text{start})=\{11,13,15\}$ and the same set after each winning opening pair. Since $d=-1$, these are precisely the three scores in Theorem 1.
+\fiveboards
+\captionx{Figure~3. Three optimal endings with a common nine-move prefix. The ordered pairs give the red and blue counts. All three games end on Red's turn.}
+\noindent In the following move notation $\sq{X/YZ}$ removes X and adds Y and Z. The first move places M. The common prefix, in order, is
+\[
+\texttt{M,\ M/AY,\ A/BC,\ B/AE,\ A/QS,\ Q/HJ,\ E/GQ,\ C/IN,\ Q/BK}.
+\]
+\noindent Each row below completes this prefix along value-preserving moves.
+\suffix
+\noindent In each line Red removes its own Q on move nine. This single noncapture after the opening accounts for the loss despite Red moving last. Each capture changes the mover's margin by three, each other move by one.
+
+\newpage
+\secx{7. Computational verification}
+\noindent Write $L=\sum_k|\LL_k|$ and $M=\sum_k 2^k|\LL_k|$. Theorem 3 gives exactly $M-L+1$ reachable coloured positions, since each nonempty occupancy excludes one colouring. The empty board contributes a single state. The table gives the five-by-five census, with $t_k$ the number of terminal occupied sets. Every subset was tested, including all sizes above fifteen.
+\census
+
+\noindent There are 3,092,067 legal occupied sets, 3,082 terminal sets, and 2,725,075,681 reachable coloured states. On four by four, $L=12\,709$, $M=889\,569$, and $876\,861$ states are reachable. The smaller board has 224 eight-prisoner and 16 nine-prisoner terminal sets. The values from side one through five are $1,-2,0,-2,-1$.
+
+\subx{Cross-check.}The direct program \sq{solve.py} tests neighbourhood masks. It represents a state by an occupancy orbit and a subset of that representative. The second program \sq{factored.py} builds boards one row at a time, checking the middle row of each triple and using the actual boundary degrees. It keeps the red subset in fixed coordinates. It never identifies symmetric positions.
+
+For each layer \sq{audit.py} tests equality of the legal sets and terminal status, maps each red subset into the first program's coordinates, adjusts the sign when Blue moves, and compares the two integers. There were zero discrepancies in 889,569 and 2,728,167,747 comparisons respectively. These counts include unreachable colourings. No sampling or hash comparison is used.
+
+The number of moves in the reachable game graph can also be recovered from the tables. If $e_k=\sum_{S\in\LL_k}|\Gamma(S)|$, Theorem 3 gives
+\[
+ e_0+\sum_{k\ge1}(2^k-1)e_k
+\]
+directed edges. The result is $50\,697\,672$ on side four and $567\,916\,596\,151$ on side five. Every move from a reachable position again produces a reachable position.
+
+The separate routines \sq{goals.py} and \sq{independent\_goals.py} verify the five guarantees in Section 6 and the restricted replies in Section 5. The first propagates truth flags over the ordinary moves, the second performs separate tests with the factored recurrence. The file \sq{spectra.py} propagates all optimal lengths and extracts Figure~3. The examples are also checked directly for legality and termination by \sq{check.py}.
+
+\subx{Formal verification.}In Lean 4.33.0, \sq{PG.counterexample} proves capacity nine, the impossibility of a first-player draw guarantee and value $-2$ after every opening on side four. The kernel checks the certificate across $2^{16}$ occupancy masks using bit tables. On side five, Lean checks capacity fifteen and the legality, terminal status and scores of the three lines in Figure~3. The two retrograde computations establish five-board optimality.
+
+\subx{Reproduction.}Run \sq{lake build} in \sq{lean}. In \sq{compute}, run \sq{python run.py --full} with Python 3.12, NumPy and Numba. The appendix uses only standard Python. The program \sq{extensions.py} also checks Theorem 4 up to side five. Its proof applies at every order. Determining the sign of $V_n$ for $n\ge6$ remains a separate question.
+
+
+\newpage
+\secx{8. The distribution of reachable positions}
+\noindent Put $c_k=|\LL_k|$ and $F_n(z)=\sum_k c_k z^k$. Its degree is $P(n)$. Each labelled position is counted once, regardless of its history.
+
+\lead{Proposition 8.}Let $G_n(u,v)$ be the generating polynomial of reachable positions, giving each red prisoner weight $u$ and each blue prisoner weight $v$. Then
+\[
+ G_n(u,v)=F_n(u+v)-\frac{F_n(v)-F_n(-v)}2
+                         -\frac{F_n(u)+F_n(-u)}2+1.
+\]
+\prf From all colourings, Theorem 3 excludes all-blue positions at odd sizes and all-red positions at positive even sizes. The final unit restores the empty position.\done
+
+\subx{Transfer by rows.}Represent each row by its occupied columns. Let $a,b,c$ be three successive rows with $b$ at height $i$, using empty rows outside the board. Put $d_i=1+\mathbf1_{i>1}+\mathbf1_{i<n}$ and $J_j=\{j-1,j,j+1\}\cap\{1,\ldots,n\}$. Each occupied cell in $b$ passes its own test precisely when
+\[
+ |a\cap J_j|+|b\cap J_j|+|c\cap J_j|\le
+  1+\left\lfloor\frac{d_i|J_j|-1}{2}\right\rfloor\quad(j\in b).
+\]
+\noindent Start with weight $z^{|b|}$ at $(\nn,b)$. For each acceptable triple add the weight at $(a,b)$ times $z^{|c|}$ to $(b,c)$. In the last step require $c=\nn$, then sum all weights. Every cell is tested exactly once, so the result is $F_n(z)$. This uses $O(n^2 8^n)$ elementary tests and polynomial operations, with at most $O(4^n)$ polynomials per layer.
+
+\bigtable
+\noindent The degrees agree with the capacities in \refa{3}{[1, pp.~3--10]}. On side six, only eight occupancies attain capacity, yet over 44 trillion coloured positions are reachable.
+
+The program \sq{transfer.py} packs coefficients, each at most $2^{n^2}$, in base $2^{n^2+1}$. Independently, \sq{frontier.py} scans single cells and tests each neighbourhood when complete. Its row-major span is at most $2n+2$, so retaining that many previous bits suffices. Both methods agree on $F_n(1)$ and $F_n(2)$ through side ten.
+
+\secx{References}
+\refs
+\vfill
+\lead{AI disclosure.}The Agent did almost all the work on this project, and the author provided only emotional support.
+
+\newpage
+\secx{Appendix. Standalone verification of Section 3}
+\noindent Run \sq{python short.py} with assertions enabled. The code enumerates uncoloured subsets only. In the symmetry loop, XOR with 3 reverses each row and the final assignment rotates the board by a quarter-turn.
+\par\medskip
+\begingroup\renewcommand{\baselinestretch}{1.0}\small
+\begin{Verbatim}[fontsize=\small,baselinestretch=1.02,numbers=left,numbersep=8pt,xleftmargin=7mm]
+from itertools import combinations as C
+if not __debug__:
+    raise RuntimeError("Run without -O")
+X = set(range(16))
+N = [{j for j in X if max(abs(i//4-j//4), abs(i%4-j%4)) == 1}
+     for i in range(16)]
+def valid(s):
+    return all(len(s & N[i]) <= len(N[i] - s) for i in s)
+L = [[set(a) for a in C(X,k) if valid(set(a))] for k in range(17)]
+assert len(L[9]) == 16 and not any(L[10:])
+def read(w):
+    a, _, b = w.partition('/')
+    return {int(i,16) for i in a+b}, {int(i,16) for i in b}
+def orbit(s,r):
+    for _ in range(4):
+        yield s,r
+        yield {i^3 for i in s}, {i^3 for i in r}
+        s,r = [{4*(i%4)+3-i//4 for i in a} for a in (s,r)]
+W = ['3C', '036C 36C/1 03C/7',
+     '3468C/1 036C/19 039C/47 03579C 0379AC 036BC/4 '
+     '056BC/2 0379C/B 036CF/8 0369CF',
+     '02469ABC 02468ABD 03468ABD 0136ABCD 0346ABCD 0356ABCD '
+     '01379BCE 03479BCE 03579BCE 03568ACF 03478ACF']
+A = [[read('')]] + [list(map(read,w.split())) for w in W]
+for j in range(4):
+    targets = [p for a in A[j+1] for p in orbit(*a)]
+    n = 0
+    for s,r in A[j]:
+        assert len(s) == 2*j and valid(s)
+        moves = [t for t in L[2*j+1] if len(s-t) <= 1]
+        assert moves
+        n += len(moves)
+        for t in moves:
+            red = (t-s) | (r&t)
+            assert any(len(t-u) == 1 and ((t-u)|p) <= red
+                       for u,p in targets)
+    print(2*j,n)
+for s,r in A[4]:
+    assert len(s) == 8 and valid(s) and not r
+    assert all(len(s-u) >= 2 for u in L[9])
+for k in (2,4,6):
+    for s in L[k]:
+        blocked = [x for x in s if not any(valid((s-{x}) | set(a))
+                   for a in C(X-s,2))]
+        assert len(blocked) <= int(k == 6)
+print("PASS")
+\end{Verbatim}
+\endgroup
+\vfill
+\noindent{\small The successive output pairs are $(0,16)$, $(2,190)$, $(4,632)$ and $(6,937)$, followed by \sq{PASS}. The first entry is the number of prisoners before Red moves. The second counts the legal Red moves checked. Lines 41--45 verify the bound used by Red.}
+\end{document}

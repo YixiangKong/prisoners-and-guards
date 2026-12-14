@@ -1,0 +1,7 @@
+n legal positive_bound designated_removals
+1 2 1 0
+2 11 1 0
+3 203 46 9
+4 12709 685 1900
+5 3092067 213264 302907
+PASS

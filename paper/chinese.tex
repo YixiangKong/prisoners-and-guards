@@ -1,0 +1,461 @@
+\documentclass[a4paper,11pt,UTF8,fontset=none]{ctexart}
+\usepackage{amsmath,amsthm,booktabs,array,graphicx,fancyvrb,unicode-math}
+\setmainfont{TeX Gyre Pagella}
+\setmathfont{TeX Gyre Pagella Math}
+\setmonofont[Scale=0.98]{Latin Modern Mono}
+\setCJKmainfont[BoldFont=FandolHei-Regular]{FandolSong-Regular}
+\setCJKsansfont[BoldFont=FandolHei-Bold]{FandolHei-Regular}
+\setCJKmonofont{FandolFang-Regular}
+\linespread{1.18}
+\usepackage[a4paper,top=22mm,bottom=22mm,left=24mm,right=24mm,footskip=11mm]{geometry}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\hypersetup{pdfauthor={Yixiang Kong},pdftitle={《囚犯与守卫》的后手必胜策略与开局结构}}
+\pagestyle{plain}
+\title{《囚犯与守卫》的后手必胜策略与开局结构}
+\author{Yixiang Kong}
+\date{}
+\makeatletter
+\renewcommand{\maketitle}{\begin{center}
+  {\LARGE\bfseries\@title\par}
+  \vspace{3mm}
+  {\large\@author\par}
+\end{center}}
+\makeatother
+\setlength{\parindent}{1.4em}
+\setlength{\parskip}{3pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\setlength{\emergencystretch}{2.4em}
+\setlength{\topsep}{4pt}
+\newcommand{\secx}[1]{\par\addvspace{6pt}\noindent{\large\bfseries #1\par}\nobreak\smallskip}
+\newcommand{\lead}[1]{\par\noindent\textbf{#1}\enspace}
+\newcommand{\subx}[1]{\par\addvspace{5pt}\noindent\textbf{#1}\enspace}
+\newcommand{\prf}{\par\noindent\textbf{证明}\enspace}
+\newcommand{\done}{\unskip\nobreak\hfill\qedsymbol\par}
+\newcommand{\refa}[2]{\href{https://cs.uwaterloo.ca/journals/JIS/VOL12/Ionascu/ionascu.pdf\#page=#1}{#2}}
+\newcommand{\refb}[1]{\href{https://cs.uwaterloo.ca/journals/JIS/VOL17/Eroh/eroh4.pdf}{#1}}
+\newcommand{\sq}[1]{\texttt{#1}}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\nn}{\varnothing}
+\newcommand{\spc}{\vspace{2.5mm}}
+\newcommand{\figsq}[3]{\begin{minipage}[t]{#1\linewidth}\centering\includegraphics[width=.87\linewidth]{#2.pdf}\par{\small #3}\end{minipage}}
+\newcommand{\captionx}[1]{\par\smallskip{\noindent\small#1\par}\medskip}
+\newcommand{\refs}{
+\begingroup\small\setlength{\parindent}{0pt}
+\hangindent=1.6em [1]\enspace T. Howard, E. J. Ionascu and D. Woolbright, \href{https://cs.uwaterloo.ca/journals/JIS/VOL12/Ionascu/ionascu.html}{Introduction to the “Prisoners and Guards” Game}, \emph{Journal of Integer Sequences} \textbf{12} (2009), Article 09.1.3, 1--19.\par
+\hangindent=1.6em [2]\enspace G. Bullington, L. Eroh and S. J. Winters, \href{https://cs.uwaterloo.ca/journals/JIS/VOL17/Eroh/eroh4.html}{Prisoners and Guards on Rectangular Boards}, \emph{Journal of Integer Sequences} \textbf{17} (2014), Article 14.8.1.\par
+\endgroup}
+\newcommand{\fourboards}{\par\smallskip\noindent
+\figsq{.183}{labels4}{编号}\hfill
+\figsq{.183}{four2}{\sq{3C}}\hfill
+\figsq{.183}{four4}{\sq{36C/1}}\hfill
+\figsq{.183}{four6}{\sq{036C/19}}\hfill
+\figsq{.183}{four8}{\sq{01379BCE}}\par}
+\newcommand{\fourlist}{
+\begin{center}\small\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}rll@{}}
+\toprule
+$|S|$ & 图形数 & 代表元，斜线后为标记格\\
+\midrule
+2&1&\sq{3C}\\
+4&3&\sq{036C\quad 36C/1\quad 03C/7}\\
+6&10&\sq{3468C/1\quad 036C/19\quad 039C/47\quad 03579C\quad 0379AC}\\
+ &&\sq{036BC/4\quad 056BC/2\quad 0379C/B\quad 036CF/8\quad 0369CF}\\
+8&11&\sq{02469ABC\quad 02468ABD\quad 03468ABD\quad 0136ABCD}\\
+ &&\sq{0346ABCD\quad 0356ABCD\quad 01379BCE\quad 03479BCE}\\
+ &&\sq{03579BCE\quad 03568ACF\quad 03478ACF}\\
+\bottomrule
+\end{tabular}
+\end{center}}
+\newcommand{\openingtable}{
+\begin{center}\small\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+棋盘 & 红方首着 & I & II, $d=-2$ & II, $d=-1$ & II, $d=0$\\
+\midrule
+$4\times4$ & 角格 & 15 & 31 & 74 & 0\\
+ &非角边格&15&38&67&0\\
+ &内部格&15&33&72&0\\
+\midrule
+$5\times5$ &$x\in C$ &24&0&66&210\\
+ &$x\notin C$ &24&0&78&198\\
+\bottomrule
+\end{tabular}
+\end{center}}
+\newcommand{\fiveboards}{\par\medskip\noindent
+\figsq{.31}{end11}{$k=11\quad (5,6)$}\hfill
+\figsq{.31}{end13}{$k=13\quad (6,7)$}\hfill
+\figsq{.31}{end15}{$k=15\quad (7,8)$}\par}
+\newcommand{\suffix}{
+\begin{center}\small
+\begin{tabular}{@{}c*{6}{c}@{}}
+\toprule
+终局 & 10 & 11 & 12 & 13 & 14 & 15\\
+\midrule
+11 &\sq{K/PQ}&\sq{Y/VX} & & & &\\
+13 &\sq{B/AL}&\sq{H/CU}&\sq{S/VW}&\sq{V/RS}&&\\
+15 &\sq{B/AL}&\sq{H/CU}&\sq{S/VW}&\sq{I/DX}&\sq{G/BM}&\sq{J/EO}\\
+\bottomrule
+\end{tabular}
+\end{center}}
+\newcommand{\census}{
+\begin{center}\small\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}rrrr@{\hspace{7mm}}rrrr@{}}
+\toprule
+$k$ & $|\LL_k|$ & $t_k$ & $2^k|\LL_k|$ & $k$ & $|\LL_k|$ & $t_k$ & $2^k|\LL_k|$\\
+\midrule
+0&1&0&1&8&594,993&0&152,318,208\\
+1&25&0&50&9&752,784&0&385,425,408\\
+2&300&0&1,200&10&663,706&0&679,634,944\\
+3&2,288&0&18,304&11&379,094&8&776,384,512\\
+4&12,322&0&197,152&12&124,906&93&511,614,976\\
+5&49,226&0&1,575,232&13&19,044&2,425&156,008,448\\
+6&149,102&0&9,542,528&14&696&554&11,403,264\\
+7&343,578&0&43,977,984&15&2&2&65,536\\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\newcommand{\bigtable}{%
+\begin{center}\footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n$&$P(n)$&$c_{P(n)}$&$F_n(1)$&$G_n(1,1)$\\
+\midrule
+$1$ & $1$ & $1$ & $2$ & $2$ \\
+$2$ & $2$ & $6$ & $11$ & $23$ \\
+$3$ & $6$ & $2$ & $203$ & $2\,329$ \\
+$4$ & $9$ & $16$ & $12\,709$ & $876\,861$ \\
+$5$ & $15$ & $2$ & $3\,092\,067$ & $2\,725\,075\,681$ \\
+\midrule
+$6$ & $22$ & $8$ & $2\,505\,465\,727$ & $44\,518\,942\,999\,155$ \\
+$7$ & $28$ & $3\,700$ & $7\,152\,794\,392\,708$ & $4\,433\,490\,290\,628\,325\,344$ \\
+$8$ & $39$ & $8$ & $72\,176\,364\,362\,544\,082$ & $2\,886\,265\,250\,890\,464\,186\,967\,504$ \\
+$9$ & $49$ & $2$ & $2\,538\,291\,825\,036\,019\,792\,027$ & $11\,201\,320\,133\,678\,322\,452\,782\,329\,316\,297$ \\
+$10$ & $59$ & $3\,680$ & $313\,038\,633\,124\,934\,726\,246\,763\,933$ & $269\,665\,209\,829\,461\,551\,057\,747\,815\,347\,030\,121\,557$ \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Howard 等人曾问，在四阶《囚犯与守卫》中，先手能否至少保证和棋？我们给出由 25 个图形组成的策略证书，并用 Lean 4 形式化证明四阶后手恰能保证净胜两分。五阶后手恰能保证净胜一分，所有必胜应着都可由一个含 13 格的集合刻画。先手甚至可以预先指定对局在第 13 手或第 14 手结束，却仍无法保平。对任意阶方盘，我们证明首着价值定理和局面可达性定理，并证明从第 2 手到第 $\lfloor n^2/4\rfloor$ 手，每手都能吃掉指定的任意一枚对方棋子。两种独立的倒推算法对五阶全部 $2\,728\,167\,747$ 个合法着色局面给出了相同的分差。
+\end{abstract}
+
+\secx{1.\quad 游戏规则与主要结果}
+\noindent 在 $n\times n$ 棋盘上，每格起初都有一名守卫。红方先行，双方交替行动。每手可以采用以下两种规则中的一种。
+
+\lead{规则 I}将一名守卫换成本方囚犯。
+
+\lead{规则 II}将任意一名囚犯换成守卫，再把另外两个格子里的守卫换成本方囚犯。被撤掉的囚犯可以属于任一方。若撤去对方囚犯，称为一次吃子。新放的两枚棋子都必须落在本手开始时由守卫占据的格子上。
+
+每手使囚犯总数恰好增加一。以下把囚犯称为棋子，棋盘记为 $Q$，有棋子的格子组成集合 $S$。切比雪夫距离为一的两格相邻，即横、竖、斜方向都计入邻域 $N(x)$。每枚棋子相邻的守卫人数至少等于相邻的囚犯人数，故合法性等价于
+\[
+               2|N(x)\cap S|\le |N(x)|\qquad(x\in S).
+\]
+两种规则均无合法走法时对局结束，棋子较多的一方获胜 \refa{2}{[1，第 2 页]}。记终局红、蓝两方的棋子集合为 $R,B$。为区分同为胜局或败局的不同比分，令红方最大化、蓝方最小化分差 $d=|R|-|B|$，记初始局面的博弈值为 $V_n$，合法局面的最大人数为 $P(n)$。
+
+Howard 等人 \refa{16}{[1，第 6 节]} 猜测，$P(n)$ 为奇数时先手占优。他们已给出四阶棋盘上只有八人的终局，进而询问红方能否保证至少和棋，并倾向于认为红方有必胜策略。矩形棋盘上的最大人数另见 Bullington 等人 \refb{[2]}。
+
+\lead{定理 1}四阶与五阶棋盘上，红方的每一个首着都允许蓝方强制获胜。双方均按分差最优行棋时，全部可能的终局比分如下，红方人数在前。
+\begin{center}
+\begin{tabular}{@{}crrl@{}}
+\toprule
+阶数 $n$ & 最大人数 $P(n)$ & 博弈值 $V_n$ & 最优终局比分 $(|R|,|B|)$\\
+\midrule
+4 & 9 & $-2$ & $(3,5)$\\
+5 & 15 & $-1$ & $(5,6),\ (6,7),\ (7,8)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent 最大人数由 \refa{5}{[1，命题 4]} 和 \refa{7}{[1，命题 6]} 给出。两个负值都否定了奇数容量下的先手优势，判断胜负只需分差的符号。第 3 至 6 节给出证明。
+
+文献 \refa{16}{[1，第 6 节]} 还推测偶数容量对应和棋。若涵盖所有阶数，则二阶构成边界例外。蓝方撤去首枚红子，在其余三格中任选两格落子，终局比分为 $(0,2)$。这一观察没有解决更大棋盘上的偶数容量问题。
+
+\newpage
+\secx{2.\quad 任意阶棋盘的首着、可达性与吃子}
+\noindent 记 $\LL_k$ 为所有恰有 $k$ 枚棋子的合法占格集合构成的族。合法集的每个子集都合法，因为删去棋子只会增加相邻的守卫数。于是，对任意 $S\in\LL_k$ 和 $T\in\LL_{k+1}$，有
+\[
+          S\longrightarrow T \quad\Longleftrightarrow\quad |S\setminus T|\le1.
+\]
+差集为空时走规则 I。差集含一格时走规则 II，新增的两格原来都是守卫。按先撤后放的次序，每个中间局面都是 $S$ 或 $T$ 的子集。因此所有可选的下一步占格只由 $S$ 决定。
+
+\subx{变色引理}固定占格集合与行棋方，把一枚蓝子改为红子，红方的博弈值增加量属于 $[0,2]$。事实上，两棵博弈树可按占格序列逐一对应。如果这枚棋子在对局中被撤去，对应终局的分差相同。如果它一直保留，红方分差恰好增加二。逐层取最大值或最小值都保持上下界。这个论证也适用于从初始局面无法到达的合法着色。
+
+\lead{定理 2（首着）}当 $n$ 为偶数时，所有首着的博弈值都相同。当 $n\ge3$ 为奇数时，中心格总是最优首着。其余所有首着的博弈值都相同，中心格相对它们至多提高两分。一阶只有一个首着。
+
+\prf 当 $n\ge2$ 时，任意两个不同格子上的两枚棋子都合法。对于无序格对 $p$，记 $b(p)$ 为盘上仅有两枚蓝子、占据 $p$ 且轮到红方时红方的博弈值，并令
+\[
+                       m=\min_p b(p).
+\]
+设红方首着在 $x$。蓝方若走规则 II，结果的价值为某个避开 $x$ 的格对的 $b(p)$。若走规则 I，结果是一红一蓝，所占格对 $p$ 含 $x$。由变色引理，此时价值在 $[b(p),b(p)+2]$ 内。所以红方任意首着的价值至少为 $m$。
+
+固定一个达到最小值的格对。若 $x$ 不是中心格，绕棋盘中心每次旋转 $90^\circ$ 可得到 $x$ 的四个不同位置。格对只含两格，故总有一种旋转使该格对避开 $x$。旋转保持博弈值，蓝方按规则 II 得到价值 $m$。若 $x$ 是中心且某个最小格对避开它，同理即可。若全部最小格对都含中心，蓝方可用规则 I 落在其中一对的另一格，价值至多 $m+2$。\done
+
+\lead{定理 3（可达性）}任意阶方盘上的非空合法着色局面可由初始局面到达，当且仅当它至少含一枚上一手行棋方的棋子。棋子总数为奇数时上一手为红方，偶数时为蓝方。
+
+\prf 先证明一个几何事实。若 $|S|\ge2$，可以从 $S$ 中删去两格，再加入一格 $z\notin S$，使新集合合法。若某一角格为空，取该角格为 $z$。其三个邻格两两相邻，优先删掉至多两枚相邻棋子。若还有一枚邻子留下，它已失去两个邻子，加回 $z$ 也安全。
+
+若角格有子，由于它至多有一个邻子，沿两条边必能选到一个相邻空格 $z$。把 $z$ 的邻域分为角部 $2\times2$ 小方块中的另外三格和方块外的至多两格。每组内任意两格相邻，各组至多两枚棋子。从每个有子的组中各删一枚，剩下的每个邻子都少了一个邻子，而 $z$ 至多有两个邻子。二阶时仅有第一组，至多剩一个邻子。上述两种情况若删去的棋子不足两枚，再任取其余棋子补足。
+
+现在按 $|S|$ 归纳。单子局面必须为红子。若两色都有，撤去上一手行棋方的一枚棋子，所得前驱保留了再前一手的颜色。若只有一种颜色，按上面的事实删去两枚同色子，并在 $z$ 放一枚异色子。由归纳假设可到达这一前驱，再走规则 II 即可恢复目标。必要性直接来自最后一步。\done
+
+\newpage
+\secx{2.1.\quad 何时才能阻止对方吃子？}
+\noindent 令 $a(S)$ 表示只走规则 I 时可以合法落子的格数。下述结论对任意合法占格集合成立，与棋子颜色及此前的走法无关。
+
+\lead{定理 4}设 $|S|=k$，令 $h=n^2-4k$。则 $a(S)\ge h$。若 $h\ge2$，对任意 $x\in S$，至少有
+\[
+                         \frac{(h+3)(h-1)}{2}
+\]
+种不同的规则 II 走法可以撤去 $x$。因而每个终局至少有 $\lceil n^2/4\rceil$ 枚棋子。从第 2 手至第 $\lfloor n^2/4\rfloor$ 手，每手都能吃掉指定的任意一枚对方棋子。
+
+\prf 若 $x$ 有 $\lfloor |N(x)|/2\rfloor$ 个邻子，称它为饱和棋子。一个守卫格不能直接落子，只有两种可能。其一，它与某枚饱和棋子相邻。其二，它的邻格中已有超过一半被棋子占据。给每个不能直接落子的守卫格分配一单位权重。若有相邻的饱和棋子，就由这些饱和棋子均分这一单位。否则由所有相邻棋子均分。下面通过局部调整，证明每枚棋子分得的权重均可控制在三以内。
+
+先考虑 $n\ge4$。边界上的饱和棋子最多与三个守卫相邻。对一枚内部的饱和棋子 $v$，其周围八格依次围成一圈，其中四格有棋子，四格有守卫。可以在环上选出两对互不相交且相邻的棋子与守卫。若有一段连续的至少两枚棋子，取这段两端的棋子及其各自外侧的守卫。若每枚棋子在环上都单独出现，任选两枚并分别与顺时针方向的下一个守卫配对。
+
+对选出的一对 $(u,g)$，若棋子 $u$ 饱和，守卫 $g$ 分给 $v$ 的权重至多为 $1/2$。否则，当 $v$ 从 $g$ 分得超过 $1/2$ 的权重时，把超出的部分转给 $u$。于是两名入选守卫给 $v$ 留下的权重各至多 $1/2$，另外两名各至多一，总和至多三。由于两对互不相交，每枚棋子从同一个邻子至多接收一次转移。
+
+考察一枚未饱和的棋子，设它有 $q$ 个邻子，收到 $r$ 次转移。每次转入量至多 $1/2$，且 $r\le q$。边界上总权重至多为 $(5-q+r)/2$。在内部有 $q\le3$，且邻格中至多一格为角格。除角格外，直接向它分配权重的守卫格至少有三个邻子，每格至多分给它 $1/3$，角格至多分给它 $1/2$。若 $r>0$，至少有一个邻接守卫格参与了转移，该守卫格邻接饱和棋子，因此没有直接向它分配权重。总权重至多为
+\[
+ \frac{8-q-\mathbf1_{r>0}}{3}+\frac16+\frac r2\ \le\ 3.
+\]
+故不能直接落子的守卫格至多有 $3k$ 个，得到 $a(S)\ge n^2-k-3k$。对 $n\le3$，除空盘、单子及下界非正的情形外，仅需考虑 $n=3,k=2$。此时至多有一枚角子饱和，阻止两个守卫格落子。新子自身的邻域条件也只有在四个角格才可能失效，因此不能落子的守卫格至多有六个。
+
+撤掉 $x$ 后至少有 $h+4$ 个可落子格，避开 $x$ 后还剩至少 $h+3$ 个。落下第一子后，避开 $x$ 仍有至少 $h-1$ 个选择。由合法性对子集封闭，每个无序格对恰好计两次。其余结论随即得到。\done
+
+\subx{博弈值的界}记一局 $k$ 手对局中两方吃子次数为 $c_R,c_B$。每手使行棋方相对对方的分差增加一，若吃子则再增加二。因此
+\[
+                  d=(k\bmod 2)+2(c_R-c_B).
+\]
+令 $t=\lfloor n^2/4\rfloor$。当 $n\ge2$ 时，红方能保证 $c_R\ge\lceil t/2\rceil-1$，蓝方能保证 $c_B\ge\lfloor t/2\rfloor$。再代入 $c_B\le\lfloor k/2\rfloor$、$c_R\le\lceil k/2\rceil-1$ 和 $k\le P(n)$，得到
+\[
+                    t-P(n)-2\le V_n\le P(n)-t+1.
+\]
+
+\newpage
+\secx{3.\quad 四阶棋盘的 25 个图形}
+\noindent 按行用十六进制数给各格编号。图形 $(S,M)$ 记录占格集合 $S$，并标出其中必须为红子的子集 $M$。其他占格的颜色任意。每个字符串在斜线前列出未标记格，在斜线后列出标记格，两部分合起来就是全部占格。例如 \sq{36C/1} 表示 \sq{136C} 四格有子，且 \sq{1} 必为红子。对每个图形同时允许所有旋转和镜像。
+\fourboards
+\captionx{图 1.\quad 棋盘编号和一局对弈中蓝方四次行棋后的局面。圆形为蓝子，方形为红子。图下的字符串只记录下一次应着所需的信息。}
+\fourlist
+\noindent 从 $(\nn,\nn)$ 出发。若红方把占格集合从 $S$ 变为 $T$，则 $D=(T\setminus S)\cup(T\cap M)$ 中的棋子必为红子。在下一层中选取满足下式的图形 $(U,M')$。
+\begin{equation}
+ |T\setminus U|=1,\qquad (T\setminus U)\cup M'\subseteq D.
+\end{equation}
+蓝方撤去 $T\setminus U$ 中唯一的红子，在 $U\setminus T$ 两格放入蓝子。因为 $M'\subseteq U$，下一层所需的标记红子都被保留。第一次应着时，蓝方只需选择一条两端都避开红方首着的长对角线，占据两个端点。
+
+对表中每个源图形的代表元，逐一检查红方的全部合法走法，并在下一层的所有对称像中寻找应着。占格数为 $0,2,4,6$ 时，红方按规则 I 和 II 行棋的走法数分别为 $(16,0)$、$(14,176)$、$(30,602)$、$(50,887)$。每个源图形都有走法，全部 $1\,775$ 种情形都满足式 (1)。对每个八子代表元 $U$ 和任一 $T\in\LL_9$，均有 $|U\setminus T|\ge2$，因此必在八子时终局。附录给出全部有限检查。蓝方共放下八枚蓝子，红方至多撤去其中三枚，故 $d\le-2$。
+
+\subx{红方能保证的下界}若撤掉 $x\in S$ 后无法按规则 II 选取两格，称 $x$ 被阻塞。附录最后一段循环验证，两子和四子时没有被阻塞的格子，六子时至多有一个。因而这些规模都有走法。红方只要能吃子就吃子。对 $1\le j\le4$，若轮到红方第 $j$ 次行棋，走完后至少有 $j$ 枚红子。原因是蓝方每手至多撤去一枚红子，并至少留下一枚蓝子。若六子时无法吃子，则此时已经至少有五枚红子。
+
+若提前在奇数手结束，红方获胜。到第八手结束后，至少剩三枚红子。若有第九手，走完后至少有四枚红子。故 $d\ge-2$，且等号只可能在八子时成立。由此得到四阶的精确博弈值及唯一的最优比分。\done
+
+\newpage
+\secx{4.\quad 对子集封闭的合法集族上的精确计算}
+\noindent 对占格集合 $S$，设当前行棋方拥有 $A\subseteq S$，用 $v(S,A)$ 表示以当前行棋方为正方的最优终局分差。记 $\Gamma(S)$ 为所有合法后继占格集合。下一手的行棋方只拥有本手中幸存的对方棋子，所以
+\begin{equation}
+ v(S,A)=
+ \begin{cases}
+ 2|A|-|S|,&\Gamma(S)=\nn,\\
+ -\min_{T\in\Gamma(S)}v(T,(S\setminus A)\cap T),&\text{其他情形}.
+ \end{cases}
+\end{equation}
+直接算法枚举两类走法，按占格数从大到小计算式 (2)。它对每个占格集合的旋转与镜像轨道只保留一个代表元，在代表元内部保留全部颜色子集。把后继变换到代表元时，对幸存棋子集合施加相同的变换。
+
+\subx{另一种递推}第二套算法固定以红子子集记录着色，保留所有棋盘朝向，并把规则 II 拆成两次单格扩张。固定当前层 $k$，计算这一层时统一用当前行棋方的收益。对 $U\in\LL_k$、对方子集 $H\subseteq U$ 及任意可添加的格子 $y$，令
+\[
+             f(U,H;y)=-v(U\cup\{y\},H).
+\]
+保存最大值、一个取得最大值的格子，以及在其余格子中能取得的最大值。两个不同格子可以并列最优。规定空集上的最大值为 $-\infty$。这样既可直接取得规则 I 的最优值，也能在排除任意指定一格后立即给出最优值。
+
+\lead{定理 5（两格扩张）}对于任意有限且对子集封闭的合法集族，若已给出所有合法单格扩张列表，且局部着色下标可用常数次机器字运算更新，则求出全部博弈值所需的机器字运算次数为
+\[
+ O\left(\sum_{S\ \text{合法}}(1+|S|)2^{|S|}\right).
+\]
+只需同时保留相邻两层的分差及相应的工作数组。
+
+\prf 对 $W\in\LL_{k-1}$ 和 $H\subseteq W$，考虑能使集合合法扩张的有序格对 $(z,y)$。取值为 $f(W\cup\{z\},H;y)$。遍历所有能加入 $W$ 的 $z$，用已经保存的最大值求出一对最优格子 $(p,q)$。若没有候选格对，则所有相关的两格扩张均不可用。否则，禁用格子 $x$ 时，只要 $x\notin\{p,q\}$，这对最优格子仍然可用。
+
+对 $x=p$ 和 $x=q$ 分别再遍历一次 $z\ne x$，并在第二格的查询中排除 $y=x$，便得到避开 $x$ 的最优值。对父局面 $S$，依次尝试撤掉各个 $x\in S$，令 $W=S\setminus\{x\}$，只留下未被撤掉的对方棋子组成 $H$。禁用 $x$ 保证两枚新子均落在原来的守卫格上。将所有结果与规则 I 的结果取最大值，即覆盖了原规则的全部合法走法。若均不可用，则取终局分差。
+
+每组计算对单格扩张列表只遍历常数次。按扩张后的较大集合计数，连同较小集合上的着色，访问总数为 $\sum_S |S|2^{|S|-1}$。回到各个父局面尝试撤子，另需 $\sum_S |S|2^{|S|}$ 次操作。局部着色下标的插入与删除只涉及常数次机器字运算，故得所述复杂度。\done
+
+\noindent 这个界针对博弈值的求解阶段。合法着色局面的总数仍随棋盘面积指数增长。两套算法各自生成所需的合法集合。
+
+\newpage
+\secx{5.\quad 五阶棋盘上，蓝方落在哪两格能赢？}
+\noindent\begin{minipage}[c]{.67\linewidth}
+以 $(i,j)$ 为行列坐标，$1\le i,j\le5$。记四角为 $K$，令
+\[
+ C=K\cup\{(i,j):i=3\text{ 或 } j=3\}.
+\]
+中间行与中间列相交一次，加上四个角格，共有 $5+5-1+4=13$ 格。图 2 用圆点标出 $C$，另用方框标出 $K$。格子按行依次编号为 A 至 Y。
+\end{minipage}\hfill\begin{minipage}[c]{.29\linewidth}\centering
+\includegraphics[width=.94\linewidth]{region.pdf}\par{\small 图 2.\quad 集合 $C$。}
+\end{minipage}
+
+\lead{定理 6}红方首着落在 $x$ 后，蓝方的必胜应着恰好是撤掉 $x$，再从 $C\setminus\{x\}$ 中任选两格放入蓝子。双方在此后按分差最优行棋时，这些应着均使蓝方净胜一分。其他规则 II 应着全部战平，规则 I 应着全部使蓝方输一分。
+
+\prf 按 $|S|$ 递减的次序计算式 (2)。对任意不同的两格 $i,j$，两子层的完整结果满足
+\[
+ v(\{i,j\},\nn)=-\mathbf1_{\{i,j\}\subseteq C},\qquad
+ v(\{i,j\},\{i\})=1.
+\]
+这时轮到红方。左式的两枚棋子均为蓝子，右式中 $i$ 为红子、$j$ 为蓝子。第 4 节的两套递推独立验证了这两个有限恒等式，计算规模见第 7 节。左式共检查了 300 个无序格对，右式共检查了 600 个有序格对。蓝方走规则 II 时必须避开 $x$。所以，若 $x\in C$，蓝方有 $\binom{12}{2}=66$ 种必胜应着。若 $x\notin C$，蓝方有 $\binom{13}{2}=78$ 种必胜应着。\done
+
+\noindent 下表给出两种棋盘的全部开局应着数。每行固定红方的一个首着。规则 I 在四阶均得到 $d=0$，在五阶均得到 $d=1$。末三列按分差列出规则 II 应着的数量。
+\openingtable
+
+\subx{五阶容量的独立检验}记上两行、中间行、下两行的棋子数为 $a,b,c$。上两行棋子的合法性完全由前三行决定。Lean 对前三行的 $2^{15}$ 种占格逐一验证，只要上两行合法，便有 $2a+b\le15$。下三行同理有 $2c+b\le15$。相加得到 $a+b+c\le15$，图 3 右图达到等号。
+
+\subx{如果要求蓝方每一手都吃红子}对任一给定的策略目标，在每个终局用真值记录目标是否满足。若轮到希望达成目标的一方，就对符合限制的走法取逻辑或。若轮到对方，就对全部合法走法取逻辑与。终局始终按原规则判定。在尚未终局的局面里，若受限方找不到符合限制的走法，其目标即判为假。
+
+先不扣除含红方首着的格对。全部 78 对必胜落点中，恰有 6 对允许蓝方此后每手都吃红子并保证获胜，它们正是从四个角格 $K$ 中任取两格所得的全部格对。若只要求蓝方始终使用规则 II，允许它撤去自己的棋子，则 78 对都能保证获胜。
+
+由此得到一个容易执行的开局策略。红方首着落在任何位置，蓝方都能找到一条两个端点均避开首着的长对角线。撤掉首枚红子，把两枚蓝子放在这两个端点，蓝方就有一条此后每手都吃红子的必胜策略。
+
+\newpage
+\secx{6.\quad 谁能指定对局的长度？}
+\noindent 用 $k$ 表示终局人数，它也等于总手数。对五阶棋盘的 25 个首着逐一固定，再用第 5 节的布尔递推分别计算下表中的策略目标。末列统计在多少个首着后，指定一方能对任意应对作出该行的保证。
+\begin{center}\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+行棋方 & 能够保证的目标 & 首着数\\
+\midrule
+红方 & $k=13$ 且 $d\ge-1$ & 25\\
+红方 & $k=14$ 且 $d\ge-2$ & 25\\
+蓝方 & 每手吃红子，且 $d<0$ & 25\\
+蓝方 & 只用规则 II，且 $k\in\{13,14\}$、$d<0$ & 25\\
+蓝方 & 每手吃红子，且 $k\in\{13,14\}$、$d<0$ & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+\lead{推论 7}对任意手数集合 $H$，红方能强制 $k\in H$ 当且仅当 $H\cap\{13,14\}\ne\nn$。蓝方能强制 $k\in H$ 当且仅当 $\{13,14\}\subseteq H$。若还要求红方同时保证最优分差 $d\ge-1$，则红方能强制 $k\in H$ 的充要条件为 $13\in H$。
+
+\prf 表中第一、二行使红方可以任选 13 或 14，第四行使蓝方能把手数限制在这两个值中。它们既给出充分性，也给出对方阻止其余目标的策略。若红方要同时保证 $d\ge-1$，则面对蓝方第四行的策略时，只能在第 13 手结束。因为 $k=14$ 时的负分差是偶数，至多为 $-2$。\done
+
+\subx{双方都按分差最优行棋}对局面 $s$，若已终局，令 $\TT(s)=\{|S|\}$。否则，对式 (2) 中所有达到最优值的后继取其手数集合的并。这样保留每一种并列最优的走法。倒推得到 $\TT(\text{初始局面})=\{11,13,15\}$，蓝方走完任一必胜开局格对后也得到同一集合。结合 $d=-1$，恰好得到定理 1 所列的三个比分。
+\fiveboards
+\captionx{图 3.\quad 前九手完全相同的三局最优对弈。括号中依次为红、蓝两方人数，三局均由红方走完最后一手。}
+\noindent 用 \sq{X/YZ} 表示撤去 X，在 Y 和 Z 放子。首手 \sq{M} 表示直接在 M 放子。三局共同的前九手依次为
+\[
+\texttt{M,\ M/AY,\ A/BC,\ B/AE,\ A/QS,\ Q/HJ,\ E/GQ,\ C/IN,\ Q/BK}.
+\]
+\noindent 从第十手开始，分别沿下表各行走到终局。每一步都保持当前局面的最优分差。
+\suffix
+\noindent 三局中，红方都在第九手撤掉了自己的 Q 子。这是首手之后唯一一次没有吃子的行动。吃子使行棋方的分差增加三，其他走法只增加一。红方虽然多走一手，仍然以一分之差落败。
+
+\newpage
+\secx{7.\quad 计算复核}
+\noindent 记 $L=\sum_k|\LL_k|$，$M=\sum_k 2^k|\LL_k|$。由定理 3，每个非空合法占格集合恰有一种着色不可达，即所有棋子都属于下一手行棋方。空盘只有一种着色，所以可达着色局面数为 $M-L+1$。下表列出五阶的完整计数，其中 $t_k$ 表示恰有 $k$ 枚棋子的终局占格集合数。计算也检查了大于 15 的所有规模。
+\census
+
+\noindent 五阶共有 $3\,092\,067$ 个合法占格集合，其中 $3\,082$ 个为终局。合法着色局面共 $2\,728\,167\,747$ 个，其中 $2\,725\,075\,681$ 个可达。四阶有 $L=12\,709$，$M=889\,569$，可达局面数为 $876\,861$。四阶的八子终局占格有 224 种，九子终局占格有 16 种。一至五阶的博弈值依次为 $1,-2,0,-2,-1$。
+
+\subx{交叉验证}直接算法 \sq{solve.py} 用邻域位掩码检验每个占格集合，将同一对称轨道中的局面变换到代表元，再用代表元内的子集记录当前行棋方。第二套算法 \sq{factored.py} 逐行生成棋盘，每次检验相邻三行中的中间行，边界采用实际邻格数。它在固定坐标中记录红子集合，不合并任何对称局面。
+
+对每一层，\sq{audit.py} 先比对两套程序生成的合法集合和终局标记，再把每个红子子集映射到第一套程序所用的坐标。轮到蓝方时统一分差的符号，然后逐个比较两个整数。四阶和五阶分别比较了 $889\,569$ 和 $2\,728\,167\,747$ 个值，差异数均为零。比较包括所有不可达着色，逐项覆盖整个状态空间。
+
+还可以由这些数据得到可达博弈图的有向边数。设 $e_k=\sum_{S\in\LL_k}|\Gamma(S)|$。从一个可达局面走一步，所得后继仍然可达。由定理 3，全部有向边数恰好等于
+\[
+                     e_0+\sum_{k\ge1}(2^k-1)e_k.
+\]
+四阶共有 $50\,697\,672$ 条有向边，五阶共有 $567\,916\,596\,151$ 条。
+
+程序 \sq{goals.py} 和 \sq{independent\_goals.py} 分别核对第 6 节表中的五项目标及第 5 节的受限应着。前者在直接枚举的走法上传递多项真假标志，后者按两次单格扩张独立求解各目标。\mbox{\sq{spectra.py}} 保留全部最优手数并提取图 3 的棋谱。\sq{check.py} 再按原始规则逐手检查棋谱的合法性和终局条件。
+
+\subx{形式化验证}Lean 4.33.0 中的 \sq{PG.counterexample} 从占格与着色规则推出四阶容量为 9、每个首着的博弈值均为 $-2$，并证明红方无法保平。程序用位表同时处理 $2^{16}$ 个占格集合，有限检查由内核计算完成。五阶的容量、图 3 的三条棋谱、终局与比分也已通过 Lean 验证。五阶全局最优性由前述两套倒推程序计算。
+
+\subx{复现方法}在 \sq{lean} 目录下运行 \sq{lake build}。在 \sq{compute} 目录下使用 Python 3.12、NumPy 和 Numba 运行 \sq{python run.py --full}。附录的四阶验证程序只需 Python 标准库。\sq{extensions.py} 另对一至五阶检查定理 4 的两个下界。第 2 节的证明适用于任意阶。本文尚未确定 $n\ge6$ 时的博弈值符号。
+
+
+\newpage
+\secx{8.\quad 任意阶棋盘上可达局面的分布}
+\noindent 记 $c_k=|\LL_k|$，定义 $F_n(z)=\sum_k c_k z^k$。多项式 $F_n$ 的次数即为 $P(n)$。这里按格子的实际位置和颜色计数。对称局面分别计入，同一局面经不同走法到达只计一次。
+
+\lead{命题 8}令 $G_n(u,v)$ 为可达局面的生成多项式，每个局面贡献一项 $u^{|R|}v^{|B|}$。则
+\[
+ G_n(u,v)=F_n(u+v)-\frac{F_n(v)-F_n(-v)}2
+                         -\frac{F_n(u)+F_n(-u)}2+1.
+\]
+\prf 每个占格都可独立选取红色或蓝色，所以全部合法着色的生成多项式为 $F_n(u+v)$。由定理 3，奇数层要删去全部纯蓝局面，正偶数层要删去全部纯红局面。它们分别由 $F_n$ 的奇次项和偶次项给出。末尾加一是为了保留空盘。\done
+
+\subx{逐行递推}用有子的列号集合表示一行。设 $a,b,c$ 为连续三行，中间一行 $b$ 的行号为 $i$，棋盘之外的行取空集。记 $d_i=1+\mathbf1_{i>1}+\mathbf1_{i<n}$，$J_j=\{j-1,j,j+1\}\cap\{1,\ldots,n\}$。中间行的每枚棋子均满足邻域条件，当且仅当
+\[
+ |a\cap J_j|+|b\cap J_j|+|c\cap J_j|\le
+  1+\left\lfloor\frac{d_i|J_j|-1}{2}\right\rfloor\quad(j\in b).
+\]
+\noindent 以 $(\nn,b)$ 为首个状态，赋予权重 $z^{|b|}$。每遇到满足条件的三行，就将 $(a,b)$ 的权重乘以 $z^{|c|}$，累加到 $(b,c)$。最后一步强制 $c=\nn$，把所有权重相加。每格都恰好接受一次检查，故结果为 $F_n(z)$。直接实现需要 $O(n^2 8^n)$ 次基本检查与多项式运算，每层至多保留 $O(4^n)$ 个多项式。
+
+\bigtable
+\noindent 各阶的多项式次数均与文献 \refa{3}{[1，第 3 至 10 页]} 所列的已知容量一致。表中 $c_{P(n)}$ 为达到最大人数的占格集合数，$F_n(1)$ 为所有合法占格集合数，$G_n(1,1)$ 为可达着色局面数。以六阶为例，只有八种占格达到最大人数，各层合计却有超过 44 万亿个可达着色局面。单凭这些计数不能判定胜负。
+
+程序 \sq{transfer.py} 把多项式系数按 $2^{n^2+1}$ 进制存入一个整数。每个系数统计的部分棋盘数至多为 $2^{n^2}$，不会进位。另一套程序 \sq{frontier.py} 逐格扫描，在每枚棋子的最后一个邻格确定后检验它。按行编号时，邻域内最早和最晚的格子编号相差至多 $2n+2$，因此保留前 $2n+2$ 格的占用信息就足够了。两套程序在一至十阶分别算出的 $F_n(1)$ 和 $F_n(2)$ 完全一致。
+
+\secx{参考文献}
+\refs
+\vfill
+\lead{AI 声明}{\xeCJKsetup{CJKecglue={}}本项目由Agent完成几乎全部工作，作者仅起到情绪价值的作用。}
+
+\newpage
+\secx{附录\quad 第 3 节的独立验证程序}
+\noindent 运行 \sq{python short.py} 并保持断言开启。程序仅枚举不区分颜色的占格集合。对称变换循环中，与 3 按位异或使每行左右翻转，末行赋值将棋盘旋转 $90^\circ$。
+\par\medskip
+\begingroup\renewcommand{\baselinestretch}{1.0}\small
+\begin{Verbatim}[fontsize=\small,baselinestretch=1.02,numbers=left,numbersep=8pt,xleftmargin=7mm]
+from itertools import combinations as C
+if not __debug__:
+    raise RuntimeError("Run without -O")
+X = set(range(16))
+N = [{j for j in X if max(abs(i//4-j//4), abs(i%4-j%4)) == 1}
+     for i in range(16)]
+def valid(s):
+    return all(len(s & N[i]) <= len(N[i] - s) for i in s)
+L = [[set(a) for a in C(X,k) if valid(set(a))] for k in range(17)]
+assert len(L[9]) == 16 and not any(L[10:])
+def read(w):
+    a, _, b = w.partition('/')
+    return {int(i,16) for i in a+b}, {int(i,16) for i in b}
+def orbit(s,r):
+    for _ in range(4):
+        yield s,r
+        yield {i^3 for i in s}, {i^3 for i in r}
+        s,r = [{4*(i%4)+3-i//4 for i in a} for a in (s,r)]
+W = ['3C', '036C 36C/1 03C/7',
+     '3468C/1 036C/19 039C/47 03579C 0379AC 036BC/4 '
+     '056BC/2 0379C/B 036CF/8 0369CF',
+     '02469ABC 02468ABD 03468ABD 0136ABCD 0346ABCD 0356ABCD '
+     '01379BCE 03479BCE 03579BCE 03568ACF 03478ACF']
+A = [[read('')]] + [list(map(read,w.split())) for w in W]
+for j in range(4):
+    targets = [p for a in A[j+1] for p in orbit(*a)]
+    n = 0
+    for s,r in A[j]:
+        assert len(s) == 2*j and valid(s)
+        moves = [t for t in L[2*j+1] if len(s-t) <= 1]
+        assert moves
+        n += len(moves)
+        for t in moves:
+            red = (t-s) | (r&t)
+            assert any(len(t-u) == 1 and ((t-u)|p) <= red
+                       for u,p in targets)
+    print(2*j,n)
+for s,r in A[4]:
+    assert len(s) == 8 and valid(s) and not r
+    assert all(len(s-u) >= 2 for u in L[9])
+for k in (2,4,6):
+    for s in L[k]:
+        blocked = [x for x in s if not any(valid((s-{x}) | set(a))
+                   for a in C(X-s,2))]
+        assert len(blocked) <= int(k == 6)
+print("PASS")
+\end{Verbatim}
+\endgroup
+\vfill
+\noindent{\small 输出依次为 $(0,16)$、$(2,190)$、$(4,632)$、$(6,937)$ 和 \sq{PASS}。每对数字的第一项为红方行棋前的棋子总数，第二项为检查过的红方合法走法数。第 41 至 45 行验证红方保证分差所需的阻塞格数上界。}
+\end{document}

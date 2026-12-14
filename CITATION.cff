@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying manuscript when using these proofs or computations."
+type: software
+title: "Second-player wins and opening geometry in Prisoners and Guards"
+authors:
+  - family-names: Kong
+    given-names: Yixiang
+version: "1.0.0"
+keywords:
+  - combinatorial games
+  - finite verification
+  - Lean 4
+  - retrograde analysis
